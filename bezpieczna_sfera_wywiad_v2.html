@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bezpieczna Sfera — Wywiad dla rodziców</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #D45F3C;
+    --coral-light: #E8896C;
+    --coral-pale: #FAE8E1;
+    --dark: #1C1208;
+    --cream: #FAF6EF;
+    --mid: #8B7355;
+    --green: #4A7C59;
+    --green-pale: #E8F2EC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: radial-gradient(circle at 20% 20%, rgba(212,95,60,0.06) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, rgba(212,95,60,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .container { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 40px 24px 80px; }
+  .header { text-align: center; margin-bottom: 48px; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--coral); }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .progress-bar { flex: 1; height: 3px; background: rgba(212,95,60,0.15); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--coral); border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .progress-text { font-size: 12px; color: var(--mid); white-space: nowrap; font-weight: 500; }
+  .card { background: white; border-radius: 20px; padding: 40px 36px; box-shadow: 0 4px 40px rgba(28,18,8,0.07); animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .section-tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--coral); background: var(--coral-pale); padding: 4px 12px; border-radius: 20px; margin-bottom: 16px; }
+  .question-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; line-height: 1.4; color: var(--dark); margin-bottom: 8px; }
+  .question-sub { font-size: 14px; color: var(--mid); margin-bottom: 28px; line-height: 1.6; }
+  .input-field { width: 100%; border: 1.5px solid rgba(28,18,8,0.12); border-radius: 12px; padding: 14px 16px; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--dark); background: white; outline: none; transition: border-color 0.2s; margin-bottom: 12px; }
+  .input-field:focus { border-color: var(--coral); }
+  .input-field::placeholder { color: #BBA98A; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .option { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border: 1.5px solid rgba(28,18,8,0.10); border-radius: 14px; cursor: pointer; transition: all 0.2s; background: white; text-align: left; }
+  .option:hover { border-color: var(--coral-light); background: var(--coral-pale); }
+  .option.selected { border-color: var(--coral); background: var(--coral-pale); }
+  .option.selected .opt-check { background: var(--coral); border-color: var(--coral); }
+  .option.selected .opt-check::after { opacity: 1; }
+  .opt-check { width: 20px; height: 20px; min-width: 20px; border: 2px solid rgba(28,18,8,0.2); border-radius: 50%; margin-top: 1px; position: relative; transition: all 0.2s; }
+  .opt-check::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 8px; height: 8px; background: white; border-radius: 50%; opacity: 0; transition: opacity 0.2s; }
+  .option.multi .opt-check { border-radius: 5px; }
+  .option.multi.selected .opt-check::after { width: 10px; height: 7px; background: none; border-left: 2px solid white; border-bottom: 2px solid white; border-radius: 0; transform: translate(-50%, -60%) rotate(-45deg); }
+  .opt-label { font-size: 15px; color: var(--dark); line-height: 1.4; }
+  .btn-row { display: flex; gap: 12px; margin-top: 28px; }
+  .btn-next { flex: 1; background: var(--coral); color: white; border: none; border-radius: 14px; padding: 16px 24px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-next:hover { background: #C05233; transform: translateY(-1px); }
+  .btn-next:disabled { background: #DDD; cursor: not-allowed; transform: none; }
+  .btn-back { background: transparent; color: var(--mid); border: 1.5px solid rgba(28,18,8,0.12); border-radius: 14px; padding: 16px 20px; font-family: 'DM Sans', sans-serif; font-size: 15px; cursor: pointer; transition: all 0.2s; }
+  .btn-back:hover { border-color: var(--coral); color: var(--coral); }
+  .result-header { text-align: center; padding-bottom: 28px; border-bottom: 1px solid rgba(28,18,8,0.08); margin-bottom: 28px; }
+  .result-icon { font-size: 48px; margin-bottom: 12px; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .result-sub { font-size: 15px; color: var(--mid); line-height: 1.6; }
+  .rec-card { border-radius: 14px; padding: 20px; margin-bottom: 14px; border: 1.5px solid transparent; }
+  .rec-card.primary { background: var(--coral-pale); border-color: var(--coral); }
+  .rec-card.secondary { background: var(--green-pale); border-color: var(--green); }
+  .rec-label { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .rec-card.primary .rec-label { color: var(--coral); }
+  .rec-card.secondary .rec-label { color: var(--green); }
+  .rec-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
+  .rec-desc { font-size: 14px; color: var(--mid); line-height: 1.5; }
+  .result-note { background: var(--cream); border-radius: 12px; padding: 18px; font-size: 14px; color: var(--mid); line-height: 1.6; margin-top: 20px; margin-bottom: 24px; }
+  .btn-cal { display: block; width: 100%; background: var(--coral); color: white; text-decoration: none; text-align: center; border-radius: 14px; padding: 18px 24px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; transition: all 0.2s; margin-bottom: 10px; }
+  .btn-cal:hover { background: #C05233; transform: translateY(-1px); }
+  .btn-restart { display: block; width: 100%; text-align: center; padding: 14px; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--mid); cursor: pointer; text-decoration: underline; }
+  .intro-icon { font-size: 52px; text-align: center; margin-bottom: 20px; }
+  .intro-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 12px; line-height: 1.3; }
+  .intro-sub { text-align: center; font-size: 15px; color: var(--mid); line-height: 1.7; margin-bottom: 32px; }
+  .intro-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+  .pill { font-size: 13px; padding: 6px 14px; border-radius: 20px; background: var(--coral-pale); color: var(--coral); font-weight: 500; }
+  .sending-msg { text-align: center; padding: 20px 0; color: var(--mid); font-size: 15px; }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid rgba(212,95,60,0.2); border-top-color: var(--coral); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 10px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 480px) { .card { padding: 28px 20px; } .question-title { font-size: 20px; } .container { padding: 24px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+  <div class="header">
+    <div class="logo">Bezpieczna Sfera</div>
+  </div>
+  <div id="progress-wrap" class="progress-wrap" style="display:none">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+  </div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+// =============================================
+// EMAILJS KONFIGURACJA
+// Instrukcja poniżej w komentarzach
+// =============================================
+const EMAILJS_PUBLIC_KEY = "-q0S3c6Ph8-EOtZxS";
+const EMAILJS_SERVICE_ID = "service_xn22k1s";
+const EMAILJS_TEMPLATE_ID = "template_ab3iJl4";
+const CALENDAR_URL = "https://calendar.app.google/o5Mc7DxHb2dfZ9LGA";
+
+emailjs.init({
+  publicKey: EMAILJS_PUBLIC_KEY,
+  blockHeadless: false,
+  limitRate: { id: "app", throttle: 10000 }
+});
+
+const steps = [
+  { id: "intro", type: "intro" },
+  { id: "imie_rodzica", type: "text", section: "Dane kontaktowe", q: "Jak masz na imię?", placeholder: "Twoje imię", required: true },
+  { id: "telefon", type: "text", section: "Dane kontaktowe", q: "Numer telefonu / WhatsApp", placeholder: "+31...", required: true },
+  { id: "email_rodzica", type: "text", section: "Dane kontaktowe", q: "Adres e-mail", placeholder: "twoj@email.com", required: true },
+  { id: "miasto", type: "single", section: "Dane kontaktowe", q: "W którym mieście mieszkacie?", options: ["Breda","Rotterdam","Inne"] },
+  { id: "imie_dziecka", type: "text", section: "O dziecku", q: "Jak ma na imię Twoje dziecko?", placeholder: "Imię dziecka", required: true },
+  { id: "wiek", type: "single", section: "O dziecku", q: "Ile lat ma dziecko?", options: ["4–6 lat","7–9 lat","10–13 lat"] },
+  { id: "diagnoza", type: "single", section: "O dziecku", q: "Czy dziecko ma diagnozę lub jest w trakcie diagnozy?", options: ["Tak (np. ADHD, spektrum autyzmu)","Jest w trakcie diagnozy","Nie","Nie wiem"] },
+  { id: "spoleczne", type: "single", section: "Relacje z rówieśnikami", q: "Jak dziecko radzi sobie w kontaktach z rówieśnikami?", hint: "Chodzi o codzienne sytuacje w grupie, szkole, na placu zabaw.", options: ["Bardzo dobrze — nie ma trudności","Czasami ma trudności (konflikty, nieśmiałość)","Często ma trudności w relacjach z innymi","Unika kontaktu z rówieśnikami"], scores: { TUS: [0,1,2,3] } },
+  { id: "spoleczne2", type: "multi", section: "Relacje z rówieśnikami", q: "Zaznacz, co pasuje do Twojego dziecka:", hint: "Możesz zaznaczyć kilka.", options: ["Trudności z nawiązywaniem znajomości","Nie potrafi rozwiązać konfliktu bez płaczu lub krzyku","Jest wycofane, nie inicjuje kontaktu","Bywa odrzucane przez grupę","Nie rozumie żartów, ironii, niepisanych zasad grupy","Mówi bardzo dużo i nie pozwala innym się wypowiedzieć","Żadne z powyższych"], scores: { TUS: [1,1,1,1,1,1,0] } },
+  { id: "emocje", type: "single", section: "Emocje", q: "Jak dziecko radzi sobie z trudnymi emocjami?", hint: "Np. ze złością, frustracją, smutkiem.", options: ["Dobrze — zazwyczaj uspokaja się samodzielnie","Czasami ma trudności z opanowaniem emocji","Często reaguje bardzo intensywnie (krzyk, płacz, agresja)","Zamyka się w sobie i nie wyraża emocji"], scores: { TRE: [0,1,2,2] } },
+  { id: "emocje2", type: "multi", section: "Emocje", q: "Zaznacz, co pasuje do Twojego dziecka:", options: ["Wybuchy złości trudne do opanowania","Długo przeżywa negatywne emocje, nie może się uspokoić","Reaguje nieproporcjonalnie do sytuacji","Często się smuci lub martwi bez wyraźnego powodu","Nie potrafi nazwać tego, co czuje","Ma trudności z zasypianiem przez nadmiar myśli","Żadne z powyższych"], scores: { TRE: [1,1,1,1,1,1,0] } },
+  { id: "ruch", type: "single", section: "Ruch i koncentracja", q: "Jak oceniasz aktywność ruchową dziecka?", options: ["W normie — dziecko jest sprawne i skoordynowane","Bywa nadruchliwe / nie może usiedzieć w miejscu","Ma trudności z koordynacją ruchową lub równowagą","Jest mało aktywne, unika ruchu"], scores: { TPM: [0,2,2,1] } },
+  { id: "ruch2", type: "multi", section: "Ruch i koncentracja", q: "Zaznacz, co pasuje do Twojego dziecka:", options: ["Trudności z koncentracją uwagi","Nadmierna ruchliwość, nie może usiedzieć w miejscu","Jest niezgrabne ruchowo, często się potyka","Unika aktywności fizycznych i zabaw z innymi","Ma napięte mięśnie lub skarży się na bóle ciała","Żadne z powyższych"], scores: { TPM: [1,1,1,1,1,0] } },
+  { id: "uwagi", type: "textarea", section: "Na zakończenie", q: "Co najbardziej niepokoi Cię w zachowaniu lub rozwoju dziecka?", placeholder: "Opisz własnymi słowami...", required: false },
+  { id: "skad", type: "single", section: "Na zakończenie", q: "Skąd dowiedziałeś/aś się o Bezpiecznej Sferze?", options: ["Instagram (@bezpieczna_sfera)","Facebook","Polecenie znajomego / rodziny","Polska Szkoła Breda","Inne"] },
+  { id: "result", type: "result" }
+];
+
+let current = 0, answers = {}, scores = { TUS:0, TRE:0, TPM:0 };
+
+const card = document.getElementById('card');
+const progressWrap = document.getElementById('progress-wrap');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+
+const serviceInfo = {
+  TUS: { name: "Trening Umiejętności Społecznych", emoji: "🤝", desc: "Rozwijanie kompetencji społecznych, nawiązywania relacji, radzenia sobie z konfliktami i współpracy w grupie." },
+  TRE: { name: "Trening Regulacji Emocji", emoji: "🌟", desc: "Nauka rozpoznawania, nazywania i zdrowego wyrażania emocji oraz strategie samoregulacji." },
+  TPM: { name: "Trening Psychomotoryczny", emoji: "🎯", desc: "Rozwijanie koordynacji, koncentracji i równowagi emocjonalnej poprzez aktywność ruchową." }
+};
+
+function totalSteps() { return steps.filter(s => s.type !== 'intro' && s.type !== 'result').length; }
+function questionIndex() { return steps.slice(0,current).filter(s => s.type !== 'intro' && s.type !== 'result').length; }
+
+function updateProgress() {
+  const step = steps[current];
+  if (step.type === 'intro' || step.type === 'result') { progressWrap.style.display = 'none'; return; }
+  progressWrap.style.display = 'flex';
+  progressFill.style.width = (questionIndex() / totalSteps() * 100) + '%';
+  progressText.textContent = questionIndex() + ' / ' + totalSteps();
+}
+
+function calcScores() {
+  scores = { TUS:0, TRE:0, TPM:0 };
+  steps.forEach(step => {
+    if (!step.scores) return;
+    const ans = answers[step.id];
+    if (step.type === 'single' && ans !== undefined) Object.entries(step.scores).forEach(([k,arr]) => scores[k] += arr[ans]||0);
+    if (step.type === 'multi' && Array.isArray(ans)) ans.forEach(i => Object.entries(step.scores).forEach(([k,arr]) => scores[k] += arr[i]||0));
+  });
+}
+
+function getRecommendations() {
+  calcScores();
+  const recs = Object.entries(scores).filter(([,v]) => v >= 1).sort((a,b) => b[1]-a[1]).map(([k]) => k);
+  return recs.length ? recs : ['TUS'];
+}
+
+function buildEmailBody(recs) {
+  const miasto = steps[3].options?.[answers['miasto']] || answers['miasto'] || '—';
+  const wiek = steps[6].options?.[answers['wiek']] || '—';
+  const diagnoza = steps[7].options?.[answers['diagnoza']] || '—';
+  const spoleczne = steps[8].options?.[answers['spoleczne']] || '—';
+  const spoleczne2 = (answers['spoleczne2']||[]).map(i => steps[9].options[i]).join(', ') || '—';
+  const emocje = steps[10].options?.[answers['emocje']] || '—';
+  const emocje2 = (answers['emocje2']||[]).map(i => steps[11].options[i]).join(', ') || '—';
+  const ruch = steps[12].options?.[answers['ruch']] || '—';
+  const ruch2 = (answers['ruch2']||[]).map(i => steps[13].options[i]).join(', ') || '—';
+  const skad = steps[15].options?.[answers['skad']] || '—';
+
+  return `
+NOWE ZGŁOSZENIE — Bezpieczna Sfera
+=====================================
+
+DANE KONTAKTOWE:
+Rodzic: ${answers['imie_rodzica']||'—'}
+Telefon: ${answers['telefon']||'—'}
+E-mail: ${answers['email_rodzica']||'—'}
+Miasto: ${miasto}
+
+O DZIECKU:
+Imię: ${answers['imie_dziecka']||'—'}
+Wiek: ${wiek}
+Diagnoza: ${diagnoza}
+
+REKOMENDACJA: ${recs.join(' + ')}
+(TUS: ${scores.TUS} pkt | TRE: ${scores.TRE} pkt | TPM: ${scores.TPM} pkt)
+
+RELACJE Z RÓWIEŚNIKAMI:
+${spoleczne}
+Szczegóły: ${spoleczne2}
+
+EMOCJE:
+${emocje}
+Szczegóły: ${emocje2}
+
+RUCH I KONCENTRACJA:
+${ruch}
+Szczegóły: ${ruch2}
+
+CO NIEPOKOI RODZICA:
+${answers['uwagi']||'—'}
+
+SKĄD DOWIEDZIAŁ/A SIĘ:
+${skad}
+  `.trim();
+}
+
+async function sendEmail(recs) {
+  const body = buildEmailBody(recs);
+  try {
+    const response = await fetch("https://formspree.io/f/xeewawob", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: `Nowe zgloszenie BS: ${answers['imie_rodzica']||''} / ${answers['imie_dziecka']||''}`,
+        message: body,
+        name: answers['imie_rodzica'] || 'Rodzic',
+        email: answers['email_rodzica'] || ''
+      })
+    });
+    return response.ok;
+  } catch(e) {
+    console.error(e);
+    return false;
+  }
+}
+
+function animateCard() {
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease both';
+}
+
+function render() {
+  updateProgress();
+  animateCard();
+  const step = steps[current];
+  if (step.type === 'intro') renderIntro();
+  else if (step.type === 'text' || step.type === 'textarea') renderText(step);
+  else if (step.type === 'single') renderSingle(step);
+  else if (step.type === 'multi') renderMulti(step);
+  else if (step.type === 'result') renderResultScreen();
+}
+
+function renderIntro() {
+  card.innerHTML = `
+    <div class="intro-icon">👋</div>
+    <div class="intro-title">Jakie zajęcia są odpowiednie dla Twojego dziecka?</div>
+    <div class="intro-sub">Odpowiedz na kilka pytań, a dobiorę zajęcia spośród TUS, TRE i TPM.<br><br>Zajmuje ok. <strong>3–4 minuty</strong>.</div>
+    <div class="intro-pills">
+      <span class="pill">🤝 TUS</span>
+      <span class="pill">🌟 TRE</span>
+      <span class="pill">🎯 TPM</span>
+    </div>
+    <button class="btn-next" onclick="next()">Zaczynamy →</button>
+  `;
+}
+
+function renderText(step) {
+  const val = answers[step.id] || '';
+  const isTA = step.type === 'textarea';
+  card.innerHTML = `
+    <div class="section-tag">${step.section}</div>
+    <div class="question-title">${step.q}</div>
+    ${step.hint ? `<div class="question-sub">${step.hint}</div>` : ''}
+    ${isTA
+      ? `<textarea id="inp" class="input-field" placeholder="${step.placeholder||''}" rows="4" style="resize:vertical">${val}</textarea>`
+      : `<input id="inp" class="input-field" type="text" placeholder="${step.placeholder||''}" value="${val}">`}
+    <div class="btn-row">
+      ${current > 1 ? `<button class="btn-back" onclick="back()">←</button>` : ''}
+      <button class="btn-next" id="btn-next" onclick="nextText()">Dalej →</button>
+    </div>
+  `;
+  const inp = document.getElementById('inp');
+  inp.focus();
+  if (step.required && !val) document.getElementById('btn-next').disabled = true;
+  inp.addEventListener('input', () => { if(step.required) document.getElementById('btn-next').disabled = !inp.value.trim(); });
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter' && !isTA) nextText(); });
+}
+
+function renderSingle(step) {
+  const selected = answers[step.id];
+  card.innerHTML = `
+    <div class="section-tag">${step.section}</div>
+    <div class="question-title">${step.q}</div>
+    ${step.hint ? `<div class="question-sub">${step.hint}</div>` : ''}
+    <div class="options">
+      ${step.options.map((o,i) => `<div class="option ${selected===i?'selected':''}" onclick="selectSingle(${i})"><div class="opt-check"></div><div class="opt-label">${o}</div></div>`).join('')}
+    </div>
+    <div class="btn-row">
+      ${current > 1 ? `<button class="btn-back" onclick="back()">←</button>` : ''}
+      <button class="btn-next" id="btn-next" ${selected===undefined?'disabled':''} onclick="next()">Dalej →</button>
+    </div>
+  `;
+}
+
+function renderMulti(step) {
+  const selected = answers[step.id] || [];
+  card.innerHTML = `
+    <div class="section-tag">${step.section}</div>
+    <div class="question-title">${step.q}</div>
+    ${step.hint ? `<div class="question-sub">${step.hint}</div>` : ''}
+    <div class="options">
+      ${step.options.map((o,i) => `<div class="option multi ${selected.includes(i)?'selected':''}" onclick="toggleMulti(${i})"><div class="opt-check"></div><div class="opt-label">${o}</div></div>`).join('')}
+    </div>
+    <div class="btn-row">
+      ${current > 1 ? `<button class="btn-back" onclick="back()">←</button>` : ''}
+      <button class="btn-next" onclick="next()">Dalej →</button>
+    </div>
+  `;
+}
+
+async function renderResultScreen() {
+  card.innerHTML = `<div class="sending-msg"><span class="spinner"></span>Wysyłam Twoje odpowiedzi...</div>`;
+  const recs = getRecommendations();
+  await sendEmail(recs);
+
+  const name = answers['imie_dziecka'] || 'Twojego dziecka';
+  const primary = recs[0];
+  const secondary = recs.slice(1);
+
+  animateCard();
+  card.innerHTML = `
+    <div class="result-header">
+      <div class="result-icon">✨</div>
+      <div class="result-title">Rekomendacja dla ${name}</div>
+      <div class="result-sub">Dziękuję za wypełnienie! Twoje odpowiedzi zostały wysłane do Pauliny.<br>Skontaktuję się z Tobą w ciągu 2 dni roboczych.</div>
+    </div>
+    <div class="rec-card primary">
+      <div class="rec-label">⭐ Główna rekomendacja</div>
+      <div class="rec-name">${serviceInfo[primary].emoji} ${primary} — ${serviceInfo[primary].name}</div>
+      <div class="rec-desc">${serviceInfo[primary].desc}</div>
+    </div>
+    ${secondary.map(s => `
+      <div class="rec-card secondary">
+        <div class="rec-label">Również rekomendowane</div>
+        <div class="rec-name">${serviceInfo[s].emoji} ${s} — ${serviceInfo[s].name}</div>
+        <div class="rec-desc">${serviceInfo[s].desc}</div>
+      </div>
+    `).join('')}
+    <div class="result-note">To wstępna rekomendacja — ostateczną decyzję podejmujemy razem podczas krótkiej rozmowy. Możesz umówić się od razu poniżej.</div>
+    <a class="btn-cal" href="${CALENDAR_URL}" target="_blank">📅 Umów rozmowę z Pauliną</a>
+    <button class="btn-restart" onclick="restart()">Wypełnij ponownie</button>
+  `;
+}
+
+function selectSingle(i) { answers[steps[current].id] = i; renderSingle(steps[current]); setTimeout(() => next(), 280); }
+function toggleMulti(i) { const id = steps[current].id; if(!answers[id]) answers[id]=[]; const idx=answers[id].indexOf(i); if(idx>-1) answers[id].splice(idx,1); else answers[id].push(i); renderMulti(steps[current]); }
+function nextText() { const step=steps[current]; const inp=document.getElementById('inp'); if(step.required&&!inp.value.trim()) return; answers[step.id]=inp.value.trim(); next(); }
+function next() { if(current<steps.length-1){ current++; render(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function back() { if(current>0){ current--; render(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function restart() { current=0; answers={}; scores={TUS:0,TRE:0,TPM:0}; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+render();
+</script>
+</body>
+</html>
